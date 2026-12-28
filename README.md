@@ -1,28 +1,35 @@
-# Syronix Labs — Linux en infrastructuurbeheer
+# Syronix Labs · Linux en netwerkbeheer
 
-Ik werk in de objectbeveiliging en zoek een **juniorfunctie of leerwerktraject in Linux- en infrastructuurbeheer**. In mijn eigen lab oefen ik met Linux, virtualisatie, netwerken en automatisering.
+Ik werk in de objectbeveiliging en zoek een **juniorfunctie of leerwerktraject in Linux- en infrastructuurbeheer**. In mijn eigen lab oefen ik met storingen, toegangsrechten en herstel. Daarbij kijk ik ook naar wat een gebruiker of applicatie na een wijziging nog kan doen.
 
-Bij een storing onderzoek ik waar het misgaat en hoe ik kan controleren of de oplossing werkt. Een voorbeeld uit mijn lab is een [meldingstest die een actief alarm miste](cases/storingsdiagnose.md). Met hulp van AI heb ik de verwerking van de testuitvoer hersteld. Daarna heb ik drie keer uitval en herstel getest.
+[Architectuur](architectuur/README.md) · [Testresultaten](testresultaten/README.md) · [Technische voorbeelden](voorbeelden/README.md)
 
-## Praktijkcases
+## Het alarm was er. Waarom miste de test het?
 
-| Vraagstuk | Vastgelegd resultaat |
+Tijdens een proef op Debian stonden de storing en het herstel allebei in de log. Toch rapporteerde de test dat de melding ontbrak. Docker Compose had een onzichtbare tekenreeks vóór de JSON gezet. Daardoor kon de test de regels niet lezen.
+
+AI hielp bij de diagnose en de aanpassing van de test. Ik voerde de correctie uit in het lab. Daarna heb ik **drie keer uitval en herstel getest**. Elke keer hoorde de herstelmelding bij hetzelfde alarm en werkte de demoservice weer.
+
+[Lees de diagnose](cases/storingsdiagnose.md) · [Probeer de Python-demo](demo/README.md) · [Bekijk de tests](demo/test_meldingen.py)
+
+## Vijf andere vragen uit mijn lab
+
+| Praktijkvraag | Vastgelegd resultaat |
 | --- | --- |
-| [Linux en Samba — hoe blijven nieuwe bestanden leesbaar na een migratie?](cases/bestandsservice.md) | Samba verhuisde naar een eigen LXC. Na herstel van de toegangsrechten kon de applicatie de nieuwe bestanden lezen. |
-| [Monitoring — waar valt een verbinding uit?](cases/monitoring.md) | Op zes netwerk-, DNS- en HTTPS-paden zijn zowel de storingsmelding als de herstelmelding gecontroleerd. |
-| [Back-up — werkt de applicatie na herstel?](cases/backup-herstel.md) | Een VM is geïsoleerd hersteld vanuit een versleutelde back-up. De VM startte op en de SQLite- en applicatiecontroles slaagden. |
-| [Netwerkbeheer — welke verbindingen moeten blijven werken?](cases/beheertoegang.md) | Toegestane en geweigerde beheerverbindingen zijn getest, samen met de benodigde toegang voor monitoring en opslag. |
-| [Ansible — hoe controleer je services zonder ze te wijzigen?](cases/automatisering.md) | De statuscontrole via een account zonder sudo rapporteerde drie geslaagde taken, zonder wijzigingen of fouten. |
-| [Storingsdiagnose — zat de fout in het alarm of in de test?](cases/storingsdiagnose.md) | Na de correctie van de test herkende deze bij drie opeenvolgende proeven de bijbehorende storings- en herstelmelding. |
+| [Waarom kon de applicatie oude bestanden wel lezen en nieuwe niet?](cases/bestandsservice.md) | Na herstel van de toegangsrechten en de overerving kon de applicatie ook nieuwe bestanden lezen. |
+| [Wie mag de virtualisatiehost beheren?](cases/beheertoegang.md) | De beheerverbinding werkte vanaf de toegestane bron. De geteste poorten bleven voor een andere client in hetzelfde segment geblokkeerd. |
+| [Waar valt de verbinding uit?](cases/monitoring.md) | Bij zes storingsscenario’s met zeven probes zijn de meldingen voor uitval én herstel gecontroleerd. |
+| [Werkt de applicatie na een restore?](cases/backup-herstel.md) | Na een geïsoleerde VM-restore zijn het opstarten, de SQLite-database en de applicatie afzonderlijk gecontroleerd. |
+| [Kan Ansible de status uitlezen zonder sudo?](cases/automatisering.md) | Drie taken slaagden. Ansible rapporteerde nul wijzigingen en nul fouten. |
 
-[Technische voorbeelden](voorbeelden/README.md) met twee Prometheus-fragmenten en checklists voor toegangsbeheer en herstel.
+## Hoe het lab is ingericht
 
-## Werkwijze en reikwijdte
+Op Proxmox VE draaien virtuele machines en Linux-containers. De monitoring draait op aparte hardware. Zo kan ik bij een storing vanaf een ander systeem kijken of een dienst bereikbaar is. De testomgeving zelf draait op de virtualisatiehost.
 
-De cases vatten vastgelegde labtests uit september tot en met december 2026 samen. Bij elke case staat wat is gecontroleerd en welke vragen openblijven. De codes verwijzen naar mijn testregistraties. De historische resultaten geven geen actuele systeemstatus. De tests zijn voor dit portfolio niet onafhankelijk herhaald.
+Bij [Syris Sentinel](cases/monitoring.md) combineer ik systeemmetingen met actieve controles. Bekijk de voorbeelden voor [Node Exporter](voorbeelden/node-exporter-target.yml) en [Blackbox Exporter](voorbeelden/blackbox-probe.yml).
 
-Ik gebruik AI bij onderzoek, scripts, diagnose en documentatie. Bij de storingstest beschrijf ik welke stappen ik zelf uitvoerde en waar AI hielp. Bij oudere tests is mijn precieze bijdrage niet per stap vastgelegd.
+## Eigen bijdrage en ontwikkeling
 
-## Ontwikkelrichting
+Ik gebruik AI bij onderzoek, scripts, diagnose en documentatie. De casus over de meldingstest beschrijft mijn eigen uitvoering. De Python-demo is achteraf door AI gemaakt met fictieve gegevens. Bij oudere labproeven is de taakverdeling niet overal per stap vastgelegd.
 
-Ik wil doorgroeien naar **Linux Infrastructure & Automation Engineer**, met **Infrastructure Security & Reliability** als beoogde specialisatie. Mijn langetermijndoel is **Secure Platform Engineer**.
+Ik wil doorgroeien naar **Linux Infrastructure & Automation Engineer**, met nadruk op beveiliging en betrouwbaarheid. Mijn langetermijndoel is Secure Platform Engineer.

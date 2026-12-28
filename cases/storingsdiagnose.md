@@ -1,30 +1,29 @@
-# Development Lab — waarom miste de test een actief alarm?
+# Het alarm was actief. Waarom vond de test geen bericht?
 
-[Terug naar het portfolio](../README.md)
+[Portfolio](../README.md) · [Python-demo](../demo/README.md) · [Testresultaten](../testresultaten/README.md)
 
-## Symptoom
+In een Debian-VM met Docker Compose liet ik een demoservice gecontroleerd uitvallen. Prometheus liet een actief alarm zien. De test die de bezorging moest bevestigen, meldde dat het bijbehorende webhookbericht ontbrak.
 
-Tijdens een gecontroleerde storing in mijn Debian- en Docker-lab zag ik een actief alarm, maar de test meldde dat het bijbehorende webhookbericht ontbrak. Een eerdere controle liet zien dat de ontvanger bereikbaar was. Daarmee was nog niet vastgesteld dat de test het juiste bericht herkende.
+## De fout lokaliseren
 
-## Diagnose en herstel
+| Controle | Wat bleek? |
+| --- | --- |
+| Reageerde de ontvanger? | Op 10 december gaf de lokale ontvanger HTTP 200 terug (LAB-02). Dat bevestigde bereikbaarheid. De bezorging van een specifiek alarm moest nog worden gecontroleerd. |
+| Stonden de berichten in de log? | Zowel de storing (`firing`) als het herstel (`resolved`) stond in de uitvoer. De identificatiecode, de *fingerprint*, kwam overeen. |
+| Wat las de test? | Vóór de JSON-regels stond de besturingsreeks `ESC[2K`. De JSON-parser kon de regels daardoor niet verwerken. |
 
-Bij inspectie van de uitvoer bleken zowel de storingsmelding (`firing`) als de herstelmelding (`resolved`) aanwezig. Ze hadden dezelfde identificatiecode, de *fingerprint*. Docker Compose zette ANSI-besturingstekens vóór de JSON-regels. Daardoor kon de test de berichten niet inlezen.
+## Correctie en controle op 12 december 2026 · LAB-03
 
-AI hielp bij de diagnose en de aanpassing van de parser. Na een back-up met checksumcontrole heb ik de correctie in het lab uitgevoerd en de proef drie keer herhaald.
+AI hielp bij het onderzoeken van de loguitvoer en de aanpassing van de parser. Na een back-up met checksumcontrole voerde ik de correctie uit in de testomgeving. Ik herhaalde de proef drie keer.
 
-## Testresultaat op 12 december 2026 · LAB-03
-
-Alle drie de opeenvolgende tests slaagden. Per test zijn vier punten gecontroleerd.
-
-1. De storingsmelding kwam binnen.
-2. De herstelmelding had dezelfde fingerprint.
-3. De demoservice werkte weer.
-4. De alarmconditie was opgeheven.
+Bij alle drie de proeven kwam de storingsmelding binnen, volgde een herstelmelding met dezelfde fingerprint, werkte de demoservice weer en was het alarm opgeheven.
 
 ## Wat ik hiervan leerde
 
-Bij een mislukte meldingstest wil ik eerst de oorspronkelijke uitvoer vergelijken met wat de test leest. In deze proef zat de fout in de verwerking van die uitvoer. De uitkomst geldt voor de geteste meldingsketen in het lab.
+Bij een volgende mislukte meldingstest vergelijk ik eerst de oorspronkelijke logregels met de invoer van de test. Daarmee kan ik een fout in de verwerking onderscheiden van een probleem bij de bezorging.
 
-Een afzonderlijke softwareproefversie doorstond de functionele controles, maar haalde de verplichte beveiligingscontroles niet. Die versie is niet uitgebracht.
+[De offline demo](../demo/README.md) maakt de leesfout zichtbaar met twee fictieve berichten. De demo is door AI gemaakt voor dit portfolio. De drie proeven hierboven komen uit mijn eerdere labregistratie.
 
-**Techniek** · Debian, Docker Compose, Prometheus, Alertmanager, JSON en end-to-endtests.
+De drie geslaagde proeven gelden alleen voor deze labopstelling. Een afzonderlijke softwareversie is niet uitgebracht omdat de vereiste beveiligingscontroles niet slaagden.
+
+**Techniek** · Debian, Docker Compose, Prometheus, Alertmanager en JSON.

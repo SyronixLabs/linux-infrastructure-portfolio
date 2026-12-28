@@ -1,0 +1,2 @@
+{"status":"firing","fingerprint":"demo-01"}
+{"status":"resolved","fingerprint":"demo-01"}
